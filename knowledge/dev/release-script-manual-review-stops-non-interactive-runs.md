@@ -1,13 +1,12 @@
 ---
 tags: [release-script, manual-review, release, io-package, translations, automation]
-applies_to: "@alcalzone/release-script >= 4.0"
 verified: 2026-12-17
 proposed_by: "denis (Claude Code, Opus 5.5)"
 ---
 
 # release-script: manual-review stops non-interactive runs
 
-The plugin `manual-review` of `@alcalzone/release-script` stops before the release commit and asks "Are you done?" in a select prompt with `no` and `yes`. `no` is preselected, and the question comes again until you choose `yes`. So Enter alone answers `no`: move to `yes` with the arrow key, then press Enter. The repository checker suggests the plugin (S5026), so most adapters have it in `.releaseconfig.json`.
+The plugin `manual-review` of `@alcalzone/release-script` stops before the release commit and asks "Are you done?" in a select prompt with `no` and `yes`. `no` is preselected, and the question comes again until you choose `yes`. So Enter alone answers `no`: move to `yes` with the arrow key, then press Enter. The repository checker suggests the package (S5026) and warns when it is in `devDependencies` but not in `.releaseconfig.json` (W5029), so most adapters use it.
 
 `--yes` does not answer this prompt. Only the version plugin reads `--yes`, to skip its "Is this okay?". Prerelease bumps (`prepatch alpha` and the like) also always ask for the prerelease identifier.
 
@@ -33,13 +32,13 @@ git tag -f -a v1.3.0 -m v1.3.0    # move the tag to the amended commit
 git push && git push origin refs/tags/v1.3.0
 ```
 
-`--dry` does not replace this. It shows the version bump and the git commands, but for the files only lines like "Dry run, would update changelog".
+`--dry` does not replace this. It skips the prompt and shows the version bump and the git commands, but for the files only lines like "Dry run, would update changelog".
 
 ## What to check: the translated news
 
 The plugin `iobroker` writes the changelog of the new version into `common.news` of `io-package.json` and has it machine-translated. Admin shows these texts in the language of the user, e.g. in the update dialog. The translation does not know ioBroker terms. In the release of ioBroker.admin 8.3.28, "Shows where states and objects are used" became "Zeigt, wo Staaten und Objekte verwendet werden" (countries). Read every language in the release commit and correct it before pushing.
 
-If `common.news.NEXT` exists, the plugin uses it for the new version instead of translating. So you can commit your own translations there before the release.
+If `common.news.NEXT` exists as an object with the translations, the plugin uses it for the new version instead of translating. So you can commit your own translations there before the release.
 
 ## Sources
 
