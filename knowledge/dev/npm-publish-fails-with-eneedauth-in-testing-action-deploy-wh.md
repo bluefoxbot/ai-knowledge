@@ -18,7 +18,7 @@ npm error need auth You need to authorize this machine using `npm adduser`
 
 Older versions of the action (before 1.6.0, which `@v1` points to now) log `using trusted installer ...` instead.
 
-The OIDC token was there: without it the action warns "No npm-token provided and no OIDC token available". npm exchanges the token for a publish token only when npmjs.com has a trusted publisher for the package that matches the run. If the exchange fails, npm goes on without authentication and stops with `ENEEDAUTH`. npm logs the reason of the failed exchange only at level `verbose`, so it is only in the debug log on the runner (`A complete log of this run can be found in: /home/runner/.npm/_logs/...`). The action does not upload that log. Because the publish failed, the action creates no GitHub release either.
+The OIDC token was there: without it the action warns "No npm-token provided and no OIDC token available". npm always tries to exchange it for a publish token, and the registry grants one only when npmjs.com has a trusted publisher for the package that matches the run. If the exchange fails, npm goes on without authentication and stops with `ENEEDAUTH`. npm logs the reason of the failed exchange only at level `verbose`, so it is only in the debug log on the runner (`A complete log of this run can be found in: /home/runner/.npm/_logs/...`). The action does not upload that log. Because the publish failed, the action creates no GitHub release either.
 
 ## Where it comes from
 
