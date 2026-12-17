@@ -14,7 +14,7 @@ An adapter stored a secret as plain text in `native` and adds it to `encryptedNa
 - On upgrade, `setupUpload` copies the new `protectedNative` and `encryptedNative` lists into the instance objects of the host. It merges `native` with `extendNative()`, which only adds missing attributes. The stored values stay as they are; nothing is encrypted.
 - On start, the adapter decrypts every attribute of `encryptedNative` into `this.config`. `decrypt()` treats a value without the prefix `$/aes-192-cbc:` as the legacy format and runs `decryptLegacy()`, an XOR with the system secret. No error is thrown and nothing is logged: `this.config.password` is simply garbage.
 
-The user has to enter the password again, unless the adapter migrates the stored value itself.
+The user has to enter the password again, unless the adapter migrates the stored value itself. The developer docs (`adaptersecurity.md`, `iopackage.md`) do not say this yet; ioBroker.docs#1035 adds it.
 
 ## Migration in the adapter
 
