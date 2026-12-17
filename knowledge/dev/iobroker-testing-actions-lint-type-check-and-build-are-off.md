@@ -10,6 +10,7 @@ Older adapter workflows build every job from single steps (`actions/checkout`, `
 
 - `ioBroker/testing-action-check@v2` installs with `npm ci` and always runs `npm run test:package` (turn it off with `test-command: 'false'`). `type-checking` and `lint` default to `false`: without them the job is green without ever running `npm run check` or `npm run lint`.
 - `ioBroker/testing-action-adapter@v1` and `ioBroker/testing-action-deploy@v1` have `build: false` by default. A TypeScript adapter needs `build: true` in both. Otherwise the tests start an adapter without `build/`, and the deploy job publishes a package without code.
+- `ioBroker/testing-action-adapter@v1` runs only the npm scripts `test:unit` and `test:integration`, so the `test:js` and `test:ts` tests of a create-adapter project never run in CI: see the entry "ioBroker/testing-action-adapter runs only test:unit and test:integration, not test:js, test:ts or npm test".
 
 For `engines.node`, take the minimum of the current js-controller: `>=22.22.2` for js-controller 8. The repository checker requires at least 22. Keep the Node.js matrix of the workflow and `engines.node` consistent.
 
