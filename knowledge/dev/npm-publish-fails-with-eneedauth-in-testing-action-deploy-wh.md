@@ -24,7 +24,7 @@ The OIDC token was there: without it the action warns "No npm-token provided and
 
 The template update "Update from template: X0000-MigrateToTrustedPublishing", rolled out from October 2025, added `id-token: write` and commented out `npm-token` in the workflows of many adapters. If no npm owner added the trusted publisher on npmjs.com, the first release after that update fails this way. ioBroker.starline 2.0.0 was such a release: the deploy job failed twice with `ENEEDAUTH` and published on the third try with the same commit and tag, once the publisher on npmjs.com matched. npm added provenance on its own.
 
-The npm docs name `ENEEDAUTH` as the error to expect when the workflow filename does not match. The ioBroker guide (`adapternpm.md`, Troubleshooting) names `ENEEDAUTH` only for a missing `id-token: write` and expects `E404` for typos in the publisher. With this action, which sets no npm token, a missing or wrong publisher ends in `ENEEDAUTH`.
+The npm docs name `ENEEDAUTH` as the error to expect when the workflow filename does not match. The ioBroker guide (`adapternpm.md`, Troubleshooting) names `ENEEDAUTH` only for a missing `id-token: write` and expects `E404` for typos in the publisher. With this action, which sets no npm token, a missing or wrong publisher ends in `ENEEDAUTH`. ioBroker.docs#1034 corrects the guide.
 
 ## Fix
 
@@ -59,3 +59,4 @@ The re-run uses the same commit and tag; test jobs that already passed are not r
 - https://github.com/iobroker-community-adapters/ioBroker.starline/actions/runs/50115599037/job/154539976468
 - https://github.com/iobroker-community-adapters/ioBroker.starline/actions/runs/50115599037/job/154567220119
 - https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs
+- https://github.com/ioBroker/ioBroker.docs/pull/1034
