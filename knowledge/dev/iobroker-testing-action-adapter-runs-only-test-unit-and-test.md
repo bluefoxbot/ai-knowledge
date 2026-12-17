@@ -30,9 +30,9 @@ With the default inputs it runs two npm scripts: `test:unit`, only if it exists,
 
 create-adapter, up to the current 4.2.1, never generates `test:unit`. It names the mocha script `test:js` for JavaScript and `test:ts` for TypeScript, with `"test": "npm run test:js && npm run test:package"` (or `test:ts`). So the `*.test.js` and `*.test.ts` files of a generated adapter never run in CI. The job is green anyway, the log only says "No unit tests defined, skipping...". Locally `npm test` runs them, so nobody notices. create-adapter issue #1307 reports this and is still open.
 
-ioBroker.starline is an example. PR #359 added offline tests under `test:js`; its CI was green and skipped them. PR #371 renamed the script to `test:unit`, and CI runs the tests since then.
+ioBroker.starline is an example. PR #359 added offline tests. As PR #371 states, they ran as `test:js` and never in CI, although CI was green. #371 renamed the script to `test:unit`, and CI runs the tests since then.
 
-Some old adapters still have `"test:unit": "mocha test/unit --exit"` for `test/unit.js`. Its `tests.unit()` of `@iobroker/testing` is a no-op now, unless `defineAdditionalTests` holds tests. CI then says "Unit test script found" and still skips the tests of `test:js` or `test:ts`.
+Some old adapters still have a `test:unit` script that runs only `test/unit.js`. Its `tests.unit()` of `@iobroker/testing` is a no-op now, unless `defineAdditionalTests` holds tests. CI then says "Unit test script found" and still skips the tests of `test:js` or `test:ts`.
 
 ## Fix
 
@@ -58,7 +58,7 @@ If the name must stay, set the inputs of the action instead:
           unit-test-command: 'npm run test:ts'
 ```
 
-`extra-tests: 'npm run test:ts'` works too and runs before the built-in tests. The repository checker warns only when `integration-test-command` is changed (W3049), not for these inputs.
+`extra-tests: 'npm run test:ts'` works too and runs before the built-in tests. Of the test inputs, the repository checker warns only about a changed `integration-test-command` (W3049), not about these.
 
 Afterwards check the log of one adapter-tests job: the step "Run unit tests" must print "Unit test script found" and then the mocha output. Searching the log for "Unit test script found" alone proves nothing: the log also shows the script of the step, and the phrase is in it even when the tests are skipped.
 
