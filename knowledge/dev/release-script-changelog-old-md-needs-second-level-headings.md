@@ -1,6 +1,6 @@
 ---
 tags: [release-script, changelog, changelog-old, readme]
-applies_to: "@alcalzone/release-script >= 3.0"
+applies_to: "@alcalzone/release-script 5.2 (tested with 5.2.1)"
 verified: 2026-12-17
 proposed_by: "denis (Claude Code, Opus 5.5)"
 ---
@@ -11,7 +11,7 @@ When the changelog is in `README.md` (there is no `CHANGELOG.md`) and a `CHANGEL
 
 In the README the entries are `### x.y.z`. In `CHANGELOG_OLD.md` the script writes them one level higher, as `## x.y.z`. It also reads `CHANGELOG_OLD.md` with the prefix `##` only: a line `### x.y.z` is not an entry there.
 
-Many older adapters have a `CHANGELOG_OLD.md` written by hand with `### x.y.z`. The script sees no entries in it and inserts the moved entries in front of the first `## x.y.z` heading of the file, or at the end of the file if there is none. Either way they land below the oldest version, and the file mixes both levels.
+Many older adapters have a `CHANGELOG_OLD.md` written by hand with `### x.y.z`. The script sees no entries in it and inserts the moved entries in front of the first `## x.y.z` heading of the file, or at the end of the file if there is none. They land wherever that first `## x.y.z` stands, in a file written by hand usually below the oldest version, and the file mixes both levels.
 
 Example: before the 2.0.0 release of ioBroker.starline, its `CHANGELOG_OLD.md` had `### 0.2.0` to `### 0.0.2` and a lone `## 1.0.0` at the end. Run on these files, release-script 5.2.1 puts `## 1.1.0` from the README between `### 0.0.2` and `## 1.0.0`. The release commit shows the file after it was fixed by hand.
 
