@@ -16,7 +16,7 @@ The scripts that npm runs on an installation are not: the repository checker rep
 | Script | npm runs it | Repository checker |
 | --- | --- | --- |
 | `preinstall`, `install`, `postinstall` | on every installation of the package. npm 11 runs them for dependencies as well. npm 12 and later run them for a dependency only if the root `package.json` allows it in `allowScripts`; an adapter is a dependency of the ioBroker folder | `preinstall`: E0092 (listed among the warnings); `install`, `postinstall`: E0094 |
-| `preprepare`, `prepare`, `postprepare` | on `npm install` without arguments in the project folder, on `npm pack` and `npm publish`, and on an installation from git | E0094 |
+| `preprepare`, `prepare`, `postprepare` | on `npm install` without arguments in the project folder and on an installation from git. On `npm pack` and `npm publish` npm runs only `prepare` | E0094 |
 | `prebuild` | before `npm run build` | not checked |
 | `prepack` | on `npm pack` and `npm publish`, not on an installation from git (see below) | not checked |
 
@@ -24,11 +24,14 @@ A build needs the devDependencies (TypeScript, Vite), which a normal installatio
 
 ## Installation from git
 
-The npm documentation says that `prepack` also runs "when installing a git dependency". pacote, the library npm uses for this, does not do that. In the cloned folder it first runs `npm install` with the devDependencies if the package has a `build`, `prepack`, `prepare`, `preinstall`, `install` or `postinstall` script. Then it runs only `prepare` before it packs ("we *only* run prepare" in `dir.js`).
+The npm documentation says that `prepack` also runs "when installing a git dependency". pacote, the library npm uses for this, does not do that. In the cloned folder it first runs `npm install` with the devDependencies if the package has `workspaces` or a `build`, `prepack`, `prepare`, `preinstall`, `install` or `postinstall` script. That `npm install` runs `preprepare`, `prepare` and `postprepare` of the package. Then pacote runs `prepare` once more before it packs ("we *only* run prepare" in `dir.js`).
 
-Tested with npm 11.6.2 and 12.2.3 (npm 12 with `--allow-git=all`, because it refuses git dependencies by default): a package with `prepack`, `postpack`, `build`, `prepare` and `postinstall` scripts was installed with `npm install git+file://...`. `prepare` and `postinstall` ran, `prepack`, `postpack` and `build` never did.
+Own test with npm 11.6.2 and 12.2.3 (npm 12 with `--allow-git=all`, because it refuses git dependencies by default), packages installed with `npm install git+file://...`:
 
-So `prepack` changes nothing for an installation from git. js-controller 8.0 and later refuse an installation from GitHub anyway if `io-package.json` has `common.nogit: true` (the check is in 8.0.0, not in 7.2.5).
+- `prepack`, `postpack`, `build`, `prepare` and `postinstall` scripts: `prepare` and `postinstall` ran, `prepack`, `postpack` and `build` never did.
+- `preprepare`, `prepare`, `postprepare`, `prepack` and `postpack` scripts: the order was `preprepare`, `prepare`, `postprepare`, `prepare`. `npm pack` in the same package ran `prepack`, `prepare`, `postpack`.
+
+So `prepack` itself never runs on an installation from git. It only makes pacote run `npm install` in the clone, which an adapter with a build step does anyway because of its `build` script. Besides, js-controller refuses an installation from GitHub if `io-package.json` has `common.nogit: true`; the check came with js-controller pull request #3120 and is in 8.0.0.
 
 ## Sources
 
@@ -39,3 +42,4 @@ So `prepack` changes nothing for an installation from git. js-controller 8.0 and
 - https://github.com/npm/pacote/blob/v21.0.3/lib/git.js#L152-L190
 - https://github.com/ioBroker/dev-server/blob/c72c43620e2dce0fcbd396fa70239431373c2cc1/src/commands/Setup.ts#L159-L165
 - https://github.com/ioBroker/ioBroker.js-controller/blob/v8.0.0/packages/cli/src/lib/setup/adapterCompatibility.ts#L40-L46
+- https://github.com/ioBroker/ioBroker.js-controller/pull/3120
