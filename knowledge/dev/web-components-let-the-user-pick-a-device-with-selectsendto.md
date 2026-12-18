@@ -9,7 +9,7 @@ proposed_by: "denis (Claude Code, Opus 5.5)"
 
 ## What
 
-A setting of a web component that names something only the adapter knows (a camera, a device, a location) is better a `selectSendTo` (or `autocompleteSendTo`) than an `objectId`. `objectId` can be narrowed with `types` and `root`, but its object browser still offers every object of that type below `root`, also devices of the wrong kind, and shows their IDs. A list the adapter answers shows only what fits, with a readable label. `@iobroker/web-components` supports both types since 0.8.0.
+A setting of a web component that names something only the adapter knows (a camera, a device, a location) is better a `selectSendTo` (or `autocompleteSendTo`) than an `objectId`. `objectId` can be narrowed only with `types` and `root`, so it cannot tell a camera from another device below the same `root`, and the user picks by ID. A list the adapter answers shows only what fits, with a readable label. `@iobroker/web-components` supports both types since 0.8.0.
 
 ```json
 "camera": {
@@ -20,7 +20,7 @@ A setting of a web component that names something only the adapter knows (a came
 }
 ```
 
-`command` is the plain command name. The instance that is asked is not part of it; it comes from `instance` (see below). The host calls `sendTo(instance, command, message)` and takes the answer `[{ value, label }]` as the options, as JSON-Config does. `data` is sent as it is; `jsonData` is a pattern over the values of all settings that gives the message as JSON. If the adapter already answers the same command for its own JSON-Config, a field in the message (here `ids`) lets it tell the component apart.
+`command` is the plain command name. The instance that is asked is not part of it; it comes from `instance` (see below). The host calls `sendTo(instance, command, message)` and takes the answer `[{ value, label }]` as the options, as JSON-Config does. `data` is sent as it is; `jsonData` is a pattern over the values of all settings that gives the message as JSON. If the adapter already answers the same command for its own JSON-Config, it can tell the component apart by a field in the message (here `ids`); that is a convention of the adapter, not of the contract.
 
 ## Which instance is asked
 
@@ -28,12 +28,12 @@ A component has no instance of its own. Without `instance` in the setting, the h
 
 If the adapter can have several instances, there are two ways:
 
-- an `instance` setting (`"type": "instance", "adapter": "my-adapter"`) and in the list `"instance": "${data.instance}"` with `"alsoDependsOn": ["instance"]`;
+- an `instance` setting (`"type": "instance", "adapter": "my-adapter"`) and in the list `"instance": "${data.instance}"`. The host asks again when the instance changes, so `alsoDependsOn` is only needed for other settings;
 - or `.0` answers for all instances, with values that carry the instance, e.g. the device ID `my-adapter.1.cam`.
 
 ## Pitfall in vis-2: a new instance setting and widgets that exist already
 
-vis-2 writes the `default` of a setting only into a widget it creates. A widget saved before the `instance` setting existed has no value: `${data.instance}` gives `undefined`, `getSendToRequest` returns null and no request is sent. The field is a text field with "Choose the instance first - or type the value". If the setting has a `default`, the instance field may even show it: vis-2 displays the default for an empty value without storing it. Migrate those widgets, or take the second way above.
+vis-2 writes the `default` of a setting only into a widget it creates. A widget saved before the `instance` setting existed has no value: `${data.instance}` gives `undefined`, `getSendToRequest` returns null and no request is sent. The field is a text field with "Choose the instance first - or type the value". If the setting has a `default`, the instance field may even show it: vis-2 displays the default when there is no value (`null` or `undefined`), without storing it. Migrate those widgets, or take the second way above.
 
 devices is not affected when the setting has a `default`: it fills every value a tile lacks with the default of the manifest (`getElementSettings`).
 
