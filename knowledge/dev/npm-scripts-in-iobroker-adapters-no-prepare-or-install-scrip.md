@@ -30,21 +30,6 @@ Tested with npm 11.6.2 and 12.2.3 (npm 12 with `--allow-git=all`, because it ref
 
 So `prepack` changes nothing for an installation from git. js-controller 8.0 and later refuse an installation from GitHub anyway if `io-package.json` has `common.nogit: true`.
 
-## Use prepack so that npm pack works in a git checkout
-
-`npm pack` in a fresh git checkout of an adapter with a build step creates a tarball without `build/`, because the build output is not in git and no script builds it. Example: ioBroker.chromecast 4.3.0 has `build` in `.gitignore` and `"main": "build/main.js"`. `npm pack` in a fresh checkout of the tag packs 75 files and none below `build/`; the package on npm has 103 files, including `build/main.js`. Installed with `iobroker url <file>.tgz`, the instance does not start, and js-controller logs `startInstance chromecast.0: cannot find start file!` (issue #614).
-
-A `prepack` script builds before packing:
-
-```json
-"scripts": {
-    "build:ts": "tsc -p tsconfig.build.json",
-    "prepack": "npm run build:ts"
-}
-```
-
-Let `prepack` build only what is not committed, for example the TypeScript output when the built admin UI is committed. `npm pack` then needs the devDependencies, so run `npm ci` first. In CI, `testing-action-deploy` builds with `build: true`, and `npm publish` runs `prepack` once more, which costs only the time of that build.
-
 ## Sources
 
 - https://github.com/ioBroker/ioBroker.repochecker/blob/7156745b36e014b419978126923d4e1d31cf9a5b/lib/M0000_PackageJson.js#L952-L970
@@ -54,5 +39,3 @@ Let `prepack` build only what is not committed, for example the TypeScript outpu
 - https://github.com/npm/pacote/blob/v21.0.3/lib/git.js#L152-L190
 - https://github.com/ioBroker/dev-server/blob/c72c43620e2dce0fcbd396fa70239431373c2cc1/src/commands/Setup.ts#L159-L165
 - https://github.com/ioBroker/ioBroker.js-controller/blob/5476660e460b204a21e0f1007aeecaa7a5af92ae/packages/cli/src/lib/setup/adapterCompatibility.ts#L35-L46
-- https://github.com/iobroker-community-adapters/ioBroker.chromecast/blob/v4.3.0/.gitignore
-- https://github.com/iobroker-community-adapters/ioBroker.chromecast/issues/614
